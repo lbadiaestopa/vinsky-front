@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import client from '../api/client'
 import FormInput from '../components/FormInput'
+import GoogleAuthButton from '../components/GoogleAuthButton'
 
 function Register() {
     const [name, setName] = useState('')
@@ -119,6 +120,17 @@ function Register() {
                         {loading ? 'Creating account...' : 'Register'}
                     </button>
                 </form>
+
+                <div className="flex items-center gap-4 my-5">
+                    <div className="flex-1 border-t border-gray-200" />
+                    <span className="text-sm text-gray-500">or</span>
+                    <div className="flex-1 border-t border-gray-200" />
+                </div>
+
+                <GoogleAuthButton
+                    disabled={loading}
+                    onError={setError}
+                />
 
                 <p className="text-sm mt-4">
                     Already have an account?{' '}

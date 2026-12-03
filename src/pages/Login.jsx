@@ -3,6 +3,7 @@ import { useNavigate, Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import FormInput from '../components/FormInput'
 import client from '../api/client'
+import GoogleAuthButton from '../components/GoogleAuthButton'
 
 function Login() {
     const [email, setEmail] = useState('')
@@ -114,6 +115,20 @@ function Login() {
                         {isSubmitting ? 'Logging in...' : 'Login'}
                     </button>
                 </form>
+
+                <div className="flex items-center gap-4 my-5">
+                    <div className="flex-1 border-t border-gray-200" />
+                    <span className="text-sm text-gray-500">or</span>
+                    <div className="flex-1 border-t border-gray-200" />
+                </div>
+
+                <GoogleAuthButton
+                    disabled={isSubmitting || resending}
+                    onError={(message) => {
+                        setEmailNotVerified(false)
+                        setError(message)
+                    }}
+                />
 
                 <p className="text-sm mt-4">
                     I don't have an account.{` `}
