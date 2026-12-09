@@ -22,6 +22,8 @@ export function useProfile() {
     const { updateUser, logout } = useAuth()
     const navigate = useNavigate()
     const [loading, setLoading] = useState(true)
+    const [isGoogleAccount, setIsGoogleAccount] = useState(false)
+    const [hasLocalPassword, setHasLocalPassword] = useState(false)
 
     const [form, setForm] = useState({
         name: '',
@@ -55,6 +57,9 @@ export function useProfile() {
                     last_name: meData.last_name ?? '',
                     email: meData.email ?? '',
                 })
+
+                setIsGoogleAccount(meData.is_google_account === true)
+                setHasLocalPassword(meData.has_local_password === true)
             } catch (error) {
                 console.error('Profile load error:', error)
             } finally {
@@ -159,6 +164,8 @@ export function useProfile() {
 
     return {
         loading,
+        isGoogleAccount,
+        hasLocalPassword,
 
         form,
         isSaving,
