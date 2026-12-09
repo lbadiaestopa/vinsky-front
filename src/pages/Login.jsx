@@ -12,12 +12,16 @@ function Login() {
     const [isSubmitting, setIsSubmitting] = useState(false)
     const [emailNotVerified, setEmailNotVerified] = useState(false)
     const [resending, setResending] = useState(false)
-
+    const [isRedirecting, setIsRedirecting] = useState(false)
+    const isBusy = isSubmitting || resending || isRedirecting
     const { token, login } = useAuth()
     const navigate = useNavigate()
 
     const handleSubmit = async (e) => {
         e.preventDefault()
+
+        if (isBusy) return
+
         setError(null)
         setEmailNotVerified(false)
         setIsSubmitting(true)
@@ -44,6 +48,8 @@ function Login() {
     }, [token])
 
     const handleResendVerification = async () => {
+        if (isBusy) return
+
         try {
             setResending(true)
 
@@ -76,7 +82,7 @@ function Login() {
                         value={email}
                         autoComplete="email"
                         required
-                        disabled={isSubmitting}
+                        disabled={isBusy}
                         onChange={(e) => setEmail(e.target.value)}
                     />
 
@@ -86,7 +92,7 @@ function Login() {
                         value={password}
                         autoComplete="current-password"
                         required
-                        disabled={isSubmitting}
+                        disabled={isBusy}
                         onChange={(e) => setPassword(e.target.value)}
                     />
 
@@ -100,7 +106,7 @@ function Login() {
                         <button
                             type="button"
                             onClick={handleResendVerification}
-                            disabled={resending}
+                            disabled={isBusy}
                             className="text-sm font-medium underline text-left ms-1 hover:cursor-pointer hover:text-gray disabled:opacity-50 disabled:cursor-not-allowed"
                         >
                             {resending ? 'Sending...' : 'Resend verification email'}
@@ -109,7 +115,7 @@ function Login() {
 
                     <button
                         type="submit"
-                        disabled={isSubmitting}
+                        disabled={isBusy}
                         className="rounded-lg bg-black text-white text-sm font-medium py-2 mt-2 border border-black hover:cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                         {isSubmitting ? 'Logging in...' : 'Login'}
@@ -123,7 +129,9 @@ function Login() {
                 </div>
 
                 <GoogleAuthButton
-                    disabled={isSubmitting || resending}
+                    disabled={isBusy}
+                    isRedirecting={isRedirecting}
+                    onRedirectingChange={setIsRedirecting}
                     onError={(message) => {
                         setEmailNotVerified(false)
                         setError(message)

@@ -13,9 +13,13 @@ function Register() {
     const [error, setError] = useState(null)
     const [loading, setLoading] = useState(false)
     const [registered, setRegistered] = useState(false)
+    const [isRedirecting, setIsRedirecting] = useState(false)
+    const isBusy = loading || isRedirecting
 
     const handleSubmit = async (e) => {
         e.preventDefault()
+
+        if (isBusy) return
 
         setError(null)
         setLoading(true)
@@ -73,14 +77,14 @@ function Register() {
                     <FormInput
                         label="Name"
                         value={name}
-                        disabled={loading}
+                        disabled={isBusy}
                         onChange={(e) => setName(e.target.value)}
                     />
 
                     <FormInput
                         label="Last name"
                         value={lastName}
-                        disabled={loading}
+                        disabled={isBusy}
                         onChange={(e) => setLastName(e.target.value)}
                     />
 
@@ -88,7 +92,7 @@ function Register() {
                         label="Email"
                         type="email"
                         value={email}
-                        disabled={loading}
+                        disabled={isBusy}
                         onChange={(e) => setEmail(e.target.value)}
                     />
 
@@ -96,7 +100,7 @@ function Register() {
                         label="Password"
                         type="password"
                         value={password}
-                        disabled={loading}
+                        disabled={isBusy}
                         onChange={(e) => setPassword(e.target.value)}
                     />
 
@@ -104,7 +108,7 @@ function Register() {
                         label="Confirm password"
                         type="password"
                         value={passwordConfirmation}
-                        disabled={loading}
+                        disabled={isBusy}
                         onChange={(e) => setPasswordConfirmation(e.target.value)}
                     />
 
@@ -114,7 +118,7 @@ function Register() {
 
                     <button
                         type="submit"
-                        disabled={loading}
+                        disabled={isBusy}
                         className="rounded-lg border border-black bg-black text-white text-sm font-medium py-2 mt-2 hover:cursor-pointer focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                         {loading ? 'Creating account...' : 'Register'}
@@ -128,7 +132,9 @@ function Register() {
                 </div>
 
                 <GoogleAuthButton
-                    disabled={loading}
+                    disabled={isBusy}
+                    isRedirecting={isRedirecting}
+                    onRedirectingChange={setIsRedirecting}
                     onError={setError}
                 />
 

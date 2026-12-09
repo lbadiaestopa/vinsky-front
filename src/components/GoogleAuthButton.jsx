@@ -1,16 +1,20 @@
-import { useState } from 'react'
 import { redirectToGoogle } from '../api/googleAuth'
 
-function GoogleAuthButton({ disabled = false, onError }) {
-    const [isRedirecting, setIsRedirecting] = useState(false)
-
+function GoogleAuthButton({
+    disabled = false,
+    isRedirecting,
+    onRedirectingChange,
+    onError,
+}) {
     const handleClick = async () => {
-        setIsRedirecting(true)
+        if (disabled || isRedirecting) return
+
+        onRedirectingChange(true)
 
         try {
             await redirectToGoogle()
         } catch {
-            setIsRedirecting(false)
+            onRedirectingChange(false)
             onError?.('Unable to connect to Google. Please try again.')
         }
     }
