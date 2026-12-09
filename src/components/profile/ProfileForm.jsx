@@ -2,6 +2,7 @@ import FormInput from '../FormInput'
 
 function ProfileForm({
     form,
+    isGoogleAccount,
     isSaving,
     saveStatus,
     saveError,
@@ -26,14 +27,22 @@ function ProfileForm({
                 disabled={isSaving}
             />
 
-            <FormInput
-                label="Email"
-                name="email"
-                type="email"
-                value={form.email}
-                onChange={onChange}
-                disabled={isSaving}
-            />
+            <div className="flex flex-col gap-1">
+                <FormInput
+                    label="Email"
+                    name="email"
+                    type="email"
+                    value={form.email}
+                    onChange={onChange}
+                    disabled={isSaving || isGoogleAccount}
+                />
+
+                {isGoogleAccount && (
+                    <p className="text-xs text-gray-500">
+                        Your email address is managed by Google.
+                    </p>
+                )}
+            </div>
 
             <button
                 type="button"

@@ -18,6 +18,7 @@ function Profile() {
 
             <ProfileForm
                 form={profile.form}
+                isGoogleAccount={profile.isGoogleAccount}
                 isSaving={profile.isSaving}
                 saveStatus={profile.saveStatus}
                 saveError={profile.saveError}
@@ -25,16 +26,20 @@ function Profile() {
                 onSave={profile.handleSave}
             />
 
-            <hr className="border-gray-200 my-8 max-w-sm" />
+            {profile.hasLocalPassword && (
+                <>
+                    <hr className="border-gray-200 my-8 max-w-sm" />
 
-            <PasswordForm
-                passwordForm={profile.passwordForm}
-                isSaving={profile.isSavingPassword}
-                passwordStatus={profile.passwordStatus}
-                passwordError={profile.passwordError}
-                onChange={profile.handlePasswordChange}
-                onSave={profile.handleSavePassword}
-            />
+                    <PasswordForm
+                        passwordForm={profile.passwordForm}
+                        isSaving={profile.isSavingPassword}
+                        passwordStatus={profile.passwordStatus}
+                        passwordError={profile.passwordError}
+                        onChange={profile.handlePasswordChange}
+                        onSave={profile.handleSavePassword}
+                    />
+                </>
+            )}
 
             <hr className="border-gray-200 my-8 max-w-sm" />
 
