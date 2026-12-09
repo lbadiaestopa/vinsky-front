@@ -3,6 +3,7 @@ import { useNavigate, Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import FormInput from '../components/FormInput'
 import client from '../api/client'
+import GoogleAuthButton from '../components/GoogleAuthButton'
 
 function Login() {
     const [email, setEmail] = useState('')
@@ -11,12 +12,16 @@ function Login() {
     const [isSubmitting, setIsSubmitting] = useState(false)
     const [emailNotVerified, setEmailNotVerified] = useState(false)
     const [resending, setResending] = useState(false)
-
+    const [isRedirecting, setIsRedirecting] = useState(false)
+    const isBusy = isSubmitting || resending || isRedirecting
     const { token, login } = useAuth()
     const navigate = useNavigate()
 
     const handleSubmit = async (e) => {
         e.preventDefault()
+
+        if (isBusy) return
+
         setError(null)
         setEmailNotVerified(false)
         setIsSubmitting(true)
@@ -43,6 +48,8 @@ function Login() {
     }, [token])
 
     const handleResendVerification = async () => {
+        if (isBusy) return
+
         try {
             setResending(true)
 
@@ -75,7 +82,7 @@ function Login() {
                         value={email}
                         autoComplete="email"
                         required
-                        disabled={isSubmitting}
+                        disabled={isBusy}
                         onChange={(e) => setEmail(e.target.value)}
                     />
 
@@ -85,7 +92,7 @@ function Login() {
                         value={password}
                         autoComplete="current-password"
                         required
-                        disabled={isSubmitting}
+                        disabled={isBusy}
                         onChange={(e) => setPassword(e.target.value)}
                     />
 
@@ -99,7 +106,7 @@ function Login() {
                         <button
                             type="button"
                             onClick={handleResendVerification}
-                            disabled={resending}
+                            disabled={isBusy}
                             className="text-sm font-medium underline text-left ms-1 hover:cursor-pointer hover:text-gray disabled:opacity-50 disabled:cursor-not-allowed"
                         >
                             {resending ? 'Sending...' : 'Resend verification email'}
@@ -108,12 +115,28 @@ function Login() {
 
                     <button
                         type="submit"
-                        disabled={isSubmitting}
+                        disabled={isBusy}
                         className="rounded-lg bg-black text-white text-sm font-medium py-2 mt-2 border border-black hover:cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                         {isSubmitting ? 'Logging in...' : 'Login'}
                     </button>
                 </form>
+
+                <div className="flex items-center gap-4 my-5">
+                    <div className="flex-1 border-t border-gray-200" />
+                    <span className="text-sm text-gray-500">or</span>
+                    <div className="flex-1 border-t border-gray-200" />
+                </div>
+
+                <GoogleAuthButton
+                    disabled={isBusy}
+                    isRedirecting={isRedirecting}
+                    onRedirectingChange={setIsRedirecting}
+                    onError={(message) => {
+                        setEmailNotVerified(false)
+                        setError(message)
+                    }}
+                />
 
                 <p className="text-sm mt-4">
                     I don't have an account.{` `}
