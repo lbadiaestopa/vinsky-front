@@ -8,6 +8,10 @@ function ProfileForm({
     saveError,
     onChange,
     onSave,
+    emailChanged,
+    currentPassword,
+    onCurrentPasswordChange,
+    hasLocalPassword,
 }) {
     return (
         <div className="flex flex-col gap-4 max-w-sm">
@@ -43,6 +47,26 @@ function ProfileForm({
                     </p>
                 )}
             </div>
+
+            {emailChanged && !isGoogleAccount && hasLocalPassword && (
+                <div className="flex flex-col gap-2">
+                    <FormInput
+                        label="Current password"
+                        name="current_password"
+                        type="password"
+                        value={currentPassword}
+                        onChange={(e) => onCurrentPasswordChange(e.target.value)}
+                        disabled={isSaving}
+                        required
+                    />
+
+                    <p className="text-sm text-amber-700">
+                        Changing your email address will sign you out of all
+                        active sessions. You will need to verify your new
+                        email address before signing in again.
+                    </p>
+                </div>
+            )}
 
             <button
                 type="button"

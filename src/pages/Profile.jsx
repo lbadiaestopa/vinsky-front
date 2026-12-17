@@ -24,6 +24,10 @@ function Profile() {
                 saveError={profile.saveError}
                 onChange={profile.handleChange}
                 onSave={profile.handleSave}
+                emailChanged={profile.emailChanged}
+                currentPassword={profile.currentPassword}
+                onCurrentPasswordChange={profile.setCurrentPassword}
+                hasLocalPassword={profile.hasLocalPassword}
             />
 
             {profile.hasLocalPassword && (

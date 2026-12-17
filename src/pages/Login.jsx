@@ -1,12 +1,14 @@
 import { useState, useEffect } from 'react'
-import { useNavigate, Link } from 'react-router-dom'
+import { useNavigate, useLocation, Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import FormInput from '../components/FormInput'
 import client from '../api/client'
 import GoogleAuthButton from '../components/GoogleAuthButton'
 
 function Login() {
-    const [email, setEmail] = useState('')
+    const location = useLocation()
+    const [email, setEmail] = useState(location.state?.email ?? '')
+    const [infoMessage, setInfoMessage] = useState(location.state?.message ?? '')
     const [password, setPassword] = useState('')
     const [error, setError] = useState(null)
     const [isSubmitting, setIsSubmitting] = useState(false)
@@ -23,6 +25,7 @@ function Login() {
         if (isBusy) return
 
         setError(null)
+        setInfoMessage('')
         setEmailNotVerified(false)
         setIsSubmitting(true)
 
@@ -46,6 +49,15 @@ function Login() {
             navigate('/home')
         }
     }, [token])
+
+    useEffect(() => {
+        if (location.state?.message) {
+            navigate(location.pathname, {
+                replace: true,
+                state: null,
+            })
+        }
+    }, [location.state, location.pathname, navigate])
 
     const handleResendVerification = async () => {
         if (isBusy) return
@@ -72,6 +84,15 @@ function Login() {
                 <h1 className="text-2xl font-semibold mb-6 ms-1">
                     Login to Vinsky
                 </h1>
+
+                {infoMessage && (
+                    <div
+                        role="status"
+                        className="rounded-lg bg-blue-50 p-3 mb-4 text-sm text-blue-800"
+                    >
+                        {infoMessage}
+                    </div>
+                )}
 
                 <form onSubmit={handleSubmit} className="flex flex-col gap-4">
                     <FormInput
