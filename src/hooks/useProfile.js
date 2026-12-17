@@ -46,6 +46,9 @@ export function useProfile() {
 
     const [isDeletingAccount, setIsDeletingAccount] = useState(false)
 
+    const [originalEmail, setOriginalEmail] = useState("");
+    const [currentPassword, setCurrentPassword] = useState('')
+
     useEffect(() => {
         const fetchMe = async () => {
             try {
@@ -58,6 +61,7 @@ export function useProfile() {
                     email: meData.email ?? '',
                 })
 
+                setOriginalEmail(meData.email ?? '')
                 setIsGoogleAccount(meData.is_google_account === true)
                 setHasLocalPassword(meData.has_local_password === true)
             } catch (error) {
@@ -89,18 +93,47 @@ export function useProfile() {
     }
 
     const handleSave = async () => {
+        if (emailChanged) {
+            const confirmed = window.confirm(
+                `Are you sure you want to change your email address to ${form.email}? You will be signed out and will need to verify your new email address.`
+            )
+
+            if (!confirmed) return
+        }
         setIsSaving(true)
         setSaveStatus(null)
         setSaveError(null)
 
         try {
-            const updated = await updateMe(form)
+            const payload = {
+                ...form,
+                ...(emailChanged && { current_password: currentPassword }),
+            }
+
+            const updated = await updateMe(payload)
+
+            if (emailChanged) {
+                setCurrentPassword('')
+                logout()
+
+                navigate('/login', {
+                    replace: true,
+                    state: {
+                        email: updated.email,
+                        message: 'Your email address has been updated. Please verify your new email address before signing in again.',
+                    },
+                })
+
+                return
+            }
 
             setForm({
                 name: updated.name ?? '',
                 last_name: updated.last_name ?? '',
                 email: updated.email ?? '',
             })
+
+            setOriginalEmail(updated.email)
 
             updateUser({
                 name: updated.name,
@@ -162,6 +195,14 @@ export function useProfile() {
         }
     }
 
+    const emailChanged = form.email !== originalEmail;
+
+    useEffect(() => {
+        if (!emailChanged) {
+            setCurrentPassword('')
+        }
+    }, [emailChanged])
+
     return {
         loading,
         isGoogleAccount,
@@ -184,5 +225,10 @@ export function useProfile() {
         handleSave,
         handleSavePassword,
         handleDeleteAccount,
+
+        emailChanged,
+
+        currentPassword,
+        setCurrentPassword,
     }
 }
